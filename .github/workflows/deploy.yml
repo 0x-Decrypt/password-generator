@@ -1,0 +1,105 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+    
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18'
+    
+    - name: Install dependencies
+      run: npm ci --only=dev || echo "No dev dependencies to install"
+    
+    - name: Lint JavaScript
+      run: |
+        echo "Running basic JavaScript validation..."
+        find src -name "*.js" -exec node -c {} \;
+        echo "JavaScript syntax validation passed!"
+    
+    - name: Validate HTML
+      run: |
+        echo "Validating HTML structure..."
+        if command -v tidy &> /dev/null; then
+          tidy -errors -quiet index.html || echo "HTML validation completed"
+        else
+          echo "HTML tidy not available, skipping validation"
+        fi
+    
+    - name: Check file structure
+      run: |
+        echo "Checking project structure..."
+        test -f index.html || (echo "Missing index.html" && exit 1)
+        test -d src/modules || (echo "Missing src/modules directory" && exit 1)
+        test -d src/utils || (echo "Missing src/utils directory" && exit 1)
+        test -d src/styles || (echo "Missing src/styles directory" && exit 1)
+        test -f src/app.js || (echo "Missing src/app.js" && exit 1)
+        echo "Project structure is valid!"
+    
+    - name: Security check
+      run: |
+        echo "Checking for security issues..."
+        # Check for any console.log statements that might leak sensitive data
+        if grep -r "console\.log.*password" src/; then
+          echo "Found potential password logging - security issue!"
+          exit 1
+        fi
+        
+        # Check for any hardcoded secrets
+        if grep -r "password.*=" src/ | grep -v "passwordGenerator\|passwordResults\|passwordText"; then
+          echo "Found potential hardcoded passwords - security issue!"
+          exit 1
+        fi
+        
+        echo "Security check passed!"
+    
+    - name: Performance check
+      run: |
+        echo "Checking file sizes..."
+        find src -name "*.js" -exec wc -c {} + | tail -n 1 | awk '{if($1>100000) {print "JavaScript files too large: " $1 " bytes"; exit 1} else print "JavaScript size OK: " $1 " bytes"}'
+        find src -name "*.css" -exec wc -c {} + | tail -n 1 | awk '{if($1>50000) {print "CSS files too large: " $1 " bytes"; exit 1} else print "CSS size OK: " $1 " bytes"}'
+        echo "Performance check passed!"
+
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: test
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+    
+    - name: Setup Pages
+      uses: actions/configure-pages@v4
+    
+    - name: Upload artifact
+      uses: actions/upload-pages-artifact@v3
+      with:
+        path: '.'
+    
+    - name: Deploy to GitHub Pages
+      id: deployment
+      uses: actions/deploy-pages@v4

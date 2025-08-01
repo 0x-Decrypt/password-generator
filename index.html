@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Secure Password Generator - Generate cryptographically secure passwords with customizable options">
+    <title>Secure Password Generator</title>
+    <link rel="stylesheet" href="src/styles/main.css">
+    <link rel="stylesheet" href="src/styles/components.css">
+</head>
+<body>
+    <main class="app-container">
+        <header class="app-header">
+            <h1>Secure Password Generator</h1>
+            <p class="app-description">Generate cryptographically secure passwords with customizable options</p>
+        </header>
+
+        <section class="generator-section" aria-label="Password Generator Controls">
+            <div class="control-group">
+                <label for="password-length" class="control-label">
+                    Password Length: <span id="length-display">16</span>
+                </label>
+                <input 
+                    type="range" 
+                    id="password-length" 
+                    class="length-slider"
+                    min="4" 
+                    max="128" 
+                    value="16"
+                    aria-describedby="length-help"
+                >
+                <small id="length-help" class="help-text">Choose password length between 4-128 characters</small>
+            </div>
+
+            <div class="control-group">
+                <fieldset class="character-options">
+                    <legend>Character Types</legend>
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="uppercase" checked>
+                        <span class="checkmark"></span>
+                        Uppercase Letters (A-Z)
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="lowercase" checked>
+                        <span class="checkmark"></span>
+                        Lowercase Letters (a-z)
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="numbers" checked>
+                        <span class="checkmark"></span>
+                        Numbers (0-9)
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="symbols" checked>
+                        <span class="checkmark"></span>
+                        Special Characters (!@#$...)
+                    </label>
+                </fieldset>
+            </div>
+
+            <div class="control-group">
+                <label for="password-quantity" class="control-label">
+                    Generate: <span id="quantity-display">1</span> password(s)
+                </label>
+                <input 
+                    type="range" 
+                    id="password-quantity" 
+                    class="quantity-slider"
+                    min="1" 
+                    max="20" 
+                    value="1"
+                >
+            </div>
+
+            <div class="control-group">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="exclude-ambiguous">
+                    <span class="checkmark"></span>
+                    Exclude ambiguous characters (0, O, l, 1, i, I)
+                </label>
+            </div>
+
+            <button 
+                id="generate-btn" 
+                class="generate-button"
+                aria-describedby="generate-help"
+            >
+                Generate Password
+            </button>
+            <small id="generate-help" class="help-text">Press Space to generate new password</small>
+        </section>
+
+        <section class="results-section" aria-label="Generated Passwords">
+            <div id="password-results" class="password-results">
+                <!-- Generated passwords will appear here -->
+            </div>
+        </section>
+
+        <section class="strength-section" aria-label="Password Strength Analysis">
+            <div id="strength-indicator" class="strength-indicator" style="display: none;">
+                <div class="strength-header">
+                    <span class="strength-label">Password Strength:</span>
+                    <span id="strength-text" class="strength-text">Strong</span>
+                </div>
+                <div class="strength-bar">
+                    <div id="strength-fill" class="strength-fill"></div>
+                </div>
+                <div class="strength-details">
+                    <span id="entropy-value" class="entropy-value"></span>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="app-footer">
+        <p>Generated passwords are created client-side and never transmitted or stored.</p>
+        <p>Built with security and privacy in mind.</p>
+    </footer>
+
+    <script src="src/modules/characterSets.js"></script>
+    <script src="src/modules/passwordGenerator.js"></script>
+    <script src="src/modules/validator.js"></script>
+    <script src="src/modules/strengthAnalyzer.js"></script>
+    <script src="src/utils/clipboard.js"></script>
+    <script src="src/utils/helpers.js"></script>
+    <script src="src/modules/uiController.js"></script>
+    <script src="src/app.js"></script>
+</body>
+</html>

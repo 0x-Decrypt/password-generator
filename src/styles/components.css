@@ -1,0 +1,399 @@
+/**
+ * Component Styles - Specific styling for password generator components
+ * Includes password display, strength indicator, and interactive elements
+ */
+
+/* Password Results Section */
+.password-results {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+}
+
+.password-item {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+    background-color: var(--bg-primary);
+    border: 2px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: var(--spacing-md);
+    transition: all var(--transition-fast);
+}
+
+.password-item:hover {
+    border-color: var(--primary-color);
+    box-shadow: var(--shadow-md);
+}
+
+.password-text {
+    flex: 1;
+    font-family: var(--font-mono);
+    font-size: var(--font-size-lg);
+    font-weight: 500;
+    color: var(--text-primary);
+    background-color: var(--bg-accent);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    padding: var(--spacing-md);
+    word-break: break-all;
+    user-select: all;
+    cursor: text;
+    transition: all var(--transition-fast);
+}
+
+.password-text:hover {
+    background-color: var(--bg-secondary);
+    border-color: var(--primary-color);
+}
+
+.password-text:focus {
+    outline: 2px solid var(--border-focus);
+    outline-offset: 2px;
+    background-color: var(--bg-secondary);
+}
+
+/* Copy Button */
+.copy-button {
+    padding: var(--spacing-sm) var(--spacing-md);
+    background-color: var(--success-color);
+    color: white;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: var(--font-size-sm);
+    font-weight: 500;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    white-space: nowrap;
+    min-width: 70px;
+    text-align: center;
+}
+
+.copy-button:hover {
+    background-color: #16a34a;
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-sm);
+}
+
+.copy-button:active {
+    transform: translateY(0);
+}
+
+.copy-button:focus {
+    outline: 2px solid var(--border-focus);
+    outline-offset: 2px;
+}
+
+.copy-button.copy-success {
+    background-color: #059669;
+    animation: copySuccess 0.3s ease-out;
+}
+
+@keyframes copySuccess {
+    0% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.05);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+/* Strength Indicator */
+.strength-indicator {
+    background-color: var(--bg-primary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: var(--spacing-lg);
+    margin-top: var(--spacing-md);
+}
+
+.strength-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--spacing-md);
+}
+
+.strength-label {
+    font-weight: 500;
+    color: var(--text-primary);
+}
+
+.strength-text {
+    font-weight: 600;
+    font-size: var(--font-size-sm);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.strength-bar {
+    width: 100%;
+    height: 8px;
+    background-color: var(--bg-accent);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    margin-bottom: var(--spacing-md);
+}
+
+.strength-fill {
+    height: 100%;
+    border-radius: var(--radius-sm);
+    transition: all var(--transition-normal);
+    background-color: var(--success-color);
+}
+
+.strength-details {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: var(--font-size-sm);
+    color: var(--text-secondary);
+}
+
+.entropy-value {
+    font-family: var(--font-mono);
+    font-weight: 500;
+}
+
+/* Character Options Styling */
+.character-options {
+    background-color: var(--bg-primary);
+    border-color: var(--border-color);
+}
+
+.character-options legend {
+    background-color: var(--bg-secondary);
+    border-radius: var(--radius-sm);
+    padding: var(--spacing-xs) var(--spacing-sm);
+}
+
+/* Slider Enhancements */
+.length-slider,
+.quantity-slider {
+    background: linear-gradient(to right, var(--primary-color) 0%, var(--primary-color) 50%, var(--bg-accent) 50%, var(--bg-accent) 100%);
+    background-size: 100% 100%;
+}
+
+/* Custom Checkbox Styling */
+.checkbox-label {
+    position: relative;
+    padding-left: 2rem;
+}
+
+.checkbox-label input[type="checkbox"] {
+    position: absolute;
+    left: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.checkmark {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 1.25rem;
+    width: 1.25rem;
+    background-color: var(--bg-primary);
+    border: 2px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    transition: all var(--transition-fast);
+}
+
+.checkbox-label:hover input ~ .checkmark {
+    border-color: var(--primary-color);
+}
+
+.checkbox-label input:checked ~ .checkmark {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+}
+
+.checkmark:after {
+    content: "";
+    position: absolute;
+    display: none;
+    left: 4px;
+    top: 1px;
+    width: 6px;
+    height: 10px;
+    border: solid white;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+
+.checkbox-label input:checked ~ .checkmark:after {
+    display: block;
+}
+
+.checkbox-label input:focus ~ .checkmark {
+    outline: 2px solid var(--border-focus);
+    outline-offset: 2px;
+}
+
+/* Loading States */
+.generating {
+    opacity: 0.6;
+    pointer-events: none;
+}
+
+.generating .password-text {
+    background: linear-gradient(90deg, var(--bg-accent) 25%, var(--bg-secondary) 50%, var(--bg-accent) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+}
+
+@keyframes shimmer {
+    0% {
+        background-position: -200% 0;
+    }
+    100% {
+        background-position: 200% 0;
+    }
+}
+
+/* Responsive Component Adjustments */
+@media (max-width: 768px) {
+    .password-item {
+        flex-direction: column;
+        align-items: stretch;
+        gap: var(--spacing-sm);
+    }
+    
+    .password-text {
+        font-size: var(--font-size-base);
+        padding: var(--spacing-sm);
+    }
+    
+    .copy-button {
+        align-self: center;
+        width: auto;
+        min-width: 120px;
+    }
+    
+    .strength-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--spacing-xs);
+    }
+    
+    .strength-details {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--spacing-xs);
+    }
+}
+
+@media (max-width: 480px) {
+    .password-text {
+        font-size: var(--font-size-sm);
+        word-break: break-all;
+        line-height: 1.4;
+    }
+    
+    .checkbox-label {
+        font-size: var(--font-size-sm);
+    }
+    
+    .character-options {
+        padding: var(--spacing-md);
+    }
+    
+    fieldset {
+        padding: var(--spacing-md);
+    }
+}
+
+/* High Contrast Mode Support */
+@media (prefers-contrast: high) {
+    .password-item {
+        border-width: 3px;
+    }
+    
+    .password-text {
+        border-width: 2px;
+    }
+    
+    .copy-button {
+        border: 2px solid currentColor;
+    }
+    
+    .strength-bar {
+        border: 1px solid var(--text-primary);
+    }
+}
+
+/* Reduced Motion Support */
+@media (prefers-reduced-motion: reduce) {
+    .copy-button,
+    .password-item,
+    .strength-fill {
+        transition: none;
+    }
+    
+    .copy-success {
+        animation: none;
+        background-color: #059669;
+    }
+    
+    .generating .password-text {
+        animation: none;
+        background: var(--bg-accent);
+    }
+}
+
+/* Dark Mode Specific Adjustments */
+@media (prefers-color-scheme: dark) {
+    .password-text {
+        background-color: var(--bg-accent);
+        border-color: #4b5563;
+    }
+    
+    .password-item {
+        background-color: var(--bg-secondary);
+        border-color: #4b5563;
+    }
+    
+    .strength-indicator {
+        background-color: var(--bg-secondary);
+        border-color: #4b5563;
+    }
+    
+    .checkmark {
+        background-color: var(--bg-secondary);
+        border-color: #6b7280;
+    }
+}
+
+/* Print Specific Styles */
+@media print {
+    .copy-button {
+        display: none;
+    }
+    
+    .password-item {
+        border: 2px solid #000;
+        break-inside: avoid;
+        margin-bottom: var(--spacing-md);
+    }
+    
+    .password-text {
+        background: none;
+        border: 1px solid #000;
+        color: #000;
+    }
+    
+    .strength-indicator {
+        border: 1px solid #000;
+    }
+    
+    .strength-bar {
+        border: 1px solid #000;
+    }
+    
+    .strength-fill {
+        background: #333 !important;
+    }
+}

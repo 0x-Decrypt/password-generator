@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Password Generator Tests</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .test-suite {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .test-case {
+            padding: 10px;
+            border-left: 4px solid #ccc;
+            margin: 10px 0;
+        }
+        .test-case.pass {
+            border-color: #22c55e;
+            background: #f0fdf4;
+        }
+        .test-case.fail {
+            border-color: #ef4444;
+            background: #fef2f2;
+        }
+        .test-results {
+            margin-top: 20px;
+            padding: 15px;
+            background: #1f2937;
+            color: #f9fafb;
+            border-radius: 6px;
+            font-family: monospace;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+    <h1>Secure Password Generator - Test Suite</h1>
+    
+    <div class="test-suite">
+        <h2>Character Sets Tests</h2>
+        <div id="character-sets-tests"></div>
+    </div>
+
+    <div class="test-suite">
+        <h2>Password Generator Tests</h2>
+        <div id="password-generator-tests"></div>
+    </div>
+
+    <div class="test-suite">
+        <h2>Validator Tests</h2>
+        <div id="validator-tests"></div>
+    </div>
+
+    <div class="test-suite">
+        <h2>Strength Analyzer Tests</h2>
+        <div id="strength-analyzer-tests"></div>
+    </div>
+
+    <div class="test-suite">
+        <h2>Integration Tests</h2>
+        <div id="integration-tests"></div>
+    </div>
+
+    <div class="test-results" id="test-results"></div>
+
+    <!-- Load the modules -->
+    <script src="../src/modules/characterSets.js"></script>
+    <script src="../src/modules/passwordGenerator.js"></script>
+    <script src="../src/modules/validator.js"></script>
+    <script src="../src/modules/strengthAnalyzer.js"></script>
+    <script src="../src/utils/helpers.js"></script>
+
+    <script>
+        // Test Framework
+        class TestRunner {
+            constructor() {
+                this.tests = [];
+                this.results = {
+                    passed: 0,
+                    failed: 0,
+                    total: 0
+                };
+            }
+
+            test(name, testFn) {
+                this.tests.push({ name, testFn });
+            }
+
+            assertEqual(actual, expected, message = '') {
+                if (actual !== expected) {
+                    throw new Error(`Expected ${expected}, got ${actual}. ${message}`);
+                }
+            }
+
+            assertTrue(condition, message = '') {
+                if (!condition) {
+                    throw new Error(`Expected true, got ${condition}. ${message}`);
+                }
+            }
+
+            assertFalse(condition, message = '') {
+                if (condition) {
+                    throw new Error(`Expected false, got ${condition}. ${message}`);
+                }
+            }
+
+            assertThrows(fn, message = '') {
+                try {
+                    fn();
+                    throw new Error(`Expected function to throw an error. ${message}`);
+                } catch (error) {
+                    if (error.message.includes('Expected function to throw')) {
+                        throw error;
+                    }
+                    // Expected error was thrown
+                }
+            }
+
+            run() {
+                const startTime = Date.now();
+                
+                this.tests.forEach(({ name, testFn }) => {
+                    try {
+                        testFn();
+                        this.results.passed++;
+                        this.displayTest(name, true);
+                    } catch (error) {
+                        this.results.failed++;
+                        this.displayTest(name, false, error.message);
+                    }
+                    this.results.total++;
+                });
+
+                const endTime = Date.now();
+                this.displayResults(endTime - startTime);
+            }
+
+            displayTest(name, passed, error = '') {
+                const container = document.getElementById('test-results');
+                const div = document.createElement('div');
+                div.className = `test-case ${passed ? 'pass' : 'fail'}`;
+                div.innerHTML = `
+                    <strong>${passed ? '✓' : '✗'} ${name}</strong>
+                    ${error ? `<br><small>Error: ${error}</small>` : ''}
+                `;
+                
+                // Find appropriate section
+                const sectionName = name.split(' - ')[0].toLowerCase().replace(/\s+/g, '-');
+                const section = document.getElementById(`${sectionName}-tests`);
+                if (section) {
+                    section.appendChild(div.cloneNode(true));
+                }
+                
+                container.appendChild(div);
+            }
+
+            displayResults(duration) {
+                const resultsDiv = document.getElementById('test-results');
+                const summary = `
+Test Results Summary:
+=====================
+Total Tests: ${this.results.total}
+Passed: ${this.results.passed}
+Failed: ${this.results.failed}
+Success Rate: ${((this.results.passed / this.results.total) * 100).toFixed(1)}%
+Duration: ${duration}ms
+
+${this.results.failed === 0 ? '🎉 All tests passed!' : '❌ Some tests failed'}
+                `;
+                resultsDiv.textContent = summary;
+            }
+        }
+
+        // Initialize test runner
+        const runner = new TestRunner();
+
+        // Character Sets Tests
+        runner.test('Character Sets - Basic character set retrieval', () => {
+            const options = { uppercase: true, lowercase: true, numbers: true, symbols: true };
+            const charset = CharacterSets.getCharacterSet(options);
+            runner.assertTrue(charset.length > 90, 'Character set should contain all character types');
+            runner.assertTrue(charset.includes('A'), 'Should include uppercase');
+            runner.assertTrue(charset.includes('a'), 'Should include lowercase');
+            runner.assertTrue(charset.includes('1'), 'Should include numbers');
+            runner.assertTrue(charset.includes('!'), 'Should include symbols');
+        });
+
+        runner.test('Character Sets - Exclude ambiguous characters', () => {
+            const options = { uppercase: true, lowercase: true, numbers: true, symbols: false, excludeAmbiguous: true };
+            const charset = CharacterSets.getCharacterSet(options);
+            runner.assertFalse(charset.includes('0'), 'Should not include ambiguous 0');
+            runner.assertFalse(charset.includes('O'), 'Should not include ambiguous O');
+            runner.assertFalse(charset.includes('l'), 'Should not include ambiguous l');
+            runner.assertFalse(charset.includes('1'), 'Should not include ambiguous 1');
+        });
+
+        runner.test('Character Sets - Validation failure', () => {
+            const options = { uppercase: false, lowercase: false, numbers: false, symbols: false };
+            runner.assertThrows(() => {
+                CharacterSets.getCharacterSet(options);
+            }, 'Should throw error when no character types selected');
+        });
+
+        // Password Generator Tests
+        runner.test('Password Generator - Basic generation', () => {
+            const options = { uppercase: true, lowercase: true, numbers: true, symbols: true };
+            const password = PasswordGenerator.generatePassword(16, options);
+            runner.assertEqual(password.length, 16, 'Password should be correct length');
+            runner.assertTrue(typeof password === 'string', 'Password should be a string');
+        });
+
+        runner.test('Password Generator - Multiple passwords', () => {
+            const options = { uppercase: true, lowercase: true, numbers: true, symbols: true };
+            const passwords = PasswordGenerator.generateMultiplePasswords(5, 12, options);
+            runner.assertEqual(passwords.length, 5, 'Should generate correct number of passwords');
+            passwords.forEach((password, index) => {
+                runner.assertEqual(password.length, 12, `Password ${index} should be correct length`);
+            });
+        });
+
+        runner.test('Password Generator - Length validation', () => {
+            const options = { uppercase: true, lowercase: true, numbers: true, symbols: true };
+            runner.assertThrows(() => {
+                PasswordGenerator.generatePassword(3, options); // Too short
+            }, 'Should throw error for password too short');
+            
+            runner.assertThrows(() => {
+                PasswordGenerator.generatePassword(129, options); // Too long
+            }, 'Should throw error for password too long');
+        });
+
+        runner.test('Password Generator - Crypto availability check', () => {
+            const isAvailable = PasswordGenerator.isCryptoAvailable();
+            runner.assertTrue(isAvailable, 'Crypto should be available in test environment');
+        });
+
+        runner.test('Password Generator - Entropy calculation', () => {
+            const options = { uppercase: true, lowercase: true, numbers: true, symbols: true };
+            const entropy = PasswordGenerator.calculateEntropy(16, options);
+            runner.assertTrue(entropy > 80, 'Entropy should be high for complex 16-char password');
+        });
+
+        // Validator Tests
+        runner.test('Validator - Valid generation parameters', () => {
+            const options = { uppercase: true, lowercase: true, numbers: true, symbols: true };
+            const result = Validator.validateGenerationParams(16, options, 1);
+            runner.assertTrue(result.isValid, 'Valid parameters should pass validation');
+            runner.assertEqual(result.errors.length, 0, 'Should have no errors');
+        });
+
+        runner.test('Validator - Invalid length', () => {
+            const options = { uppercase: true, lowercase: true, numbers: true, symbols: true };
+            const result = Validator.validateGenerationParams(3, options, 1);
+            runner.assertFalse(result.isValid, 'Invalid length should fail validation');
+            runner.assertTrue(result.errors.length > 0, 'Should have error messages');
+        });
+
+        runner.test('Validator - Invalid character options', () => {
+            const options = { uppercase: false, lowercase: false, numbers: false, symbols: false };
+            const result = Validator.validateGenerationParams(16, options, 1);
+            runner.assertFalse(result.isValid, 'No character types should fail validation');
+        });
+
+        runner.test('Validator - Password security validation', () => {
+            const options = { uppercase: true, lowercase: true, numbers: true, symbols: true };
+            const strongPassword = 'Tr0ub4dor&3!aBc';
+            const result = Validator.validatePasswordSecurity(strongPassword, options);
+            runner.assertTrue(result.isSecure, 'Strong password should be considered secure');
+            runner.assertTrue(result.entropy > 50, 'Should have reasonable entropy');
+        });
+
+        // Strength Analyzer Tests
+        runner.test('Strength Analyzer - Basic analysis', () => {
+            const options = { uppercase: true, lowercase: true, numbers: true, symbols: true };
+            const password = 'MySecureP@ssw0rd!';
+            const analysis = StrengthAnalyzer.analyzeStrength(password, options);
+            
+            runner.assertTrue(analysis.entropy > 70, 'Should have high entropy');
+            runner.assertTrue(analysis.complexity.typeCount === 4, 'Should use all character types');
+            runner.assertTrue(analysis.score > 60, 'Should have good overall score');
+        });
+
+        runner.test('Strength Analyzer - Weak password detection', () => {
+            const options = { uppercase: false, lowercase: true, numbers: false, symbols: false };
+            const password = 'password';
+            const analysis = StrengthAnalyzer.analyzeStrength(password, options);
+            
+            runner.assertTrue(analysis.score < 40, 'Weak password should have low score');
+            runner.assertTrue(analysis.patterns.hasDictionary, 'Should detect dictionary word');
+        });
+
+        runner.test('Strength Analyzer - Pattern detection', () => {
+            const sequential = 'abc123def';
+            runner.assertTrue(StrengthAnalyzer.hasSequentialChars(sequential), 'Should detect sequential chars');
+            
+            const repeated = 'aaaaaa';
+            runner.assertTrue(StrengthAnalyzer.hasRepeatedChars(repeated), 'Should detect repeated chars');
+            
+            const keyboard = 'qwerty123';
+            runner.assertTrue(StrengthAnalyzer.hasKeyboardPatterns(keyboard), 'Should detect keyboard patterns');
+        });
+
+        // Integration Tests
+        runner.test('Integration - Full generation workflow', () => {
+            const length = 20;
+            const quantity = 3;
+            const options = { 
+                uppercase: true, 
+                lowercase: true, 
+                numbers: true, 
+                symbols: true,
+                excludeAmbiguous: true
+            };
+
+            // Validate parameters
+            const validation = Validator.validateGenerationParams(length, options, quantity);
+            runner.assertTrue(validation.isValid, 'Parameters should be valid');
+
+            // Generate passwords
+            const passwords = PasswordGenerator.generateMultiplePasswords(quantity, length, options);
+            runner.assertEqual(passwords.length, quantity, 'Should generate correct quantity');
+
+            // Analyze first password
+            const analysis = StrengthAnalyzer.analyzeStrength(passwords[0], options);
+            runner.assertTrue(analysis.entropy > 100, 'Long complex password should have very high entropy');
+
+            // Validate security
+            const security = Validator.validatePasswordSecurity(passwords[0], options);
+            runner.assertTrue(security.isSecure, 'Generated password should be secure');
+        });
+
+        runner.test('Integration - Error handling', () => {
+            // Test various error conditions
+            runner.assertThrows(() => {
+                PasswordGenerator.generatePassword(-1, { uppercase: true });
+            }, 'Should handle negative length');
+
+            runner.assertThrows(() => {
+                PasswordGenerator.generateMultiplePasswords(25, 16, { uppercase: true });
+            }, 'Should handle too many passwords');
+
+            const invalidOptions = null;
+            const validation = Validator.validateGenerationParams(16, invalidOptions, 1);
+            runner.assertFalse(validation.isValid, 'Should handle null options');
+        });
+
+        // Run all tests
+        runner.run();
+    </script>
+</body>
+</html>
