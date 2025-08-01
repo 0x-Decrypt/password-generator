@@ -65,8 +65,8 @@ jobs:
           exit 1
         fi
         
-        # Check for any hardcoded secrets
-        if grep -r "password.*=" src/ | grep -v "passwordGenerator\|passwordResults\|passwordText"; then
+        # Check for hardcoded password values (not variable names)
+        if grep -r "password\s*=\s*['\"]" src/; then
           echo "Found potential hardcoded passwords - security issue!"
           exit 1
         fi
