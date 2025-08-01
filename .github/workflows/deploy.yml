@@ -65,8 +65,8 @@ jobs:
           exit 1
         fi
         
-        # Check for hardcoded password values (not variable names)
-        if grep -r "password\s*=\s*['\"]" src/; then
+        # Check for hardcoded password values (not variable names or empty strings)
+        if grep -r "password\s*=\s*['\"][^'\"]*[a-zA-Z0-9][^'\"]*['\"]" src/; then
           echo "Found potential hardcoded passwords - security issue!"
           exit 1
         fi
